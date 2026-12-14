@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Real Estate Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #2d2d44;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .delete-btn, .make-admin-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .make-admin-btn {
+            background: #28a745;
+            color: white;
+        }
+        .make-admin-btn:hover {
+            background: #218838;
+        }
+        .export-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .export-btn:hover {
+            background: #138496;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🏠 Admin Panel</div>
+        <div class="nav-menu">
+            <span>Welcome, Admin {{ admin_name }}!</span>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">User Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <h2>Admin Dashboard</h2>
+        
+        <!-- Statistics Cards -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="number">{{ total_stats.total_users }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Predictions</h3>
+                <div class="number">{{ total_stats.total_predictions }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Price</h3>
+                <div class="number">₹{{ "{:,.0f}".format(total_stats.avg_price) }}</div>
+            </div>
+        </div>
+
+        <!-- Export Button -->
+        <button class="export-btn" onclick="exportData()">
+            <i class="fas fa-download"></i> Export All Data (CSV)
+        </button>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showTab('predictions')">All Predictions</button>
+            <button class="tab-btn" onclick="showTab('users')">Users</button>
+            <button class="tab-btn" onclick="showTab('stats')">User Stats</button>
+        </div>
+
+        <!-- All Predictions Tab -->
+        <div id="predictions-tab" class="tab-content active">
+            <div class="predictions-table-wrapper">
+                <table class="predictions-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Area</th>
+                            <th>Beds</th>
+                            <th>Location</th>
+                            <th>Age</th>
+                            <th>Floor</th>
+                            <th>Facing</th>
+                            <th>Price (₹)</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                        <tr id="pred-{{ pred[0] }}">
+                            <td>{{ pred[0] }}</td>
+                            <td>{{ pred[1] }}</td>
+                            <td>{{ pred[2] }}</td>
+                            <td>{{ pred[3] }}</td>
+                            <td>{{ pred[4] }}</td>
+                            <td>{{ pred[5] }}</td>
+                            <td>{{ pred[6] }}</td>
+                            <td>{{ pred[7] }}</td>
+                            <td>{{ pred[8] }}</td>
+                            <td>₹{{ "{:,.2f}".format(pred[9]) }}</td>
+                            <td>{{ pred[10] }}</td>
+                            <td>
+                                <button onclick="deletePrediction({{ pred[0] }})" class="delete-btn">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users-tab" class="tab-content">
+            <div class="predictions-table-wrapper">
+                <table class="predictions-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Registered</th>
+                            <th>Admin</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr id="user-{{ user[0] }}">
+                            <td>{{ user[0] }}</td>
+                            <td>{{ user[1] }}</td>
+                            <td>{{ user[2] }}</td>
+                            <td>{{ user[3] or 'N/A' }}</td>
+                            <td>{{ user[4] }}</td>
+                            <td>{% if user[5] %}✅ Yes{% else %}❌ No{% endif %}</td>
+                            <td>
+                                {% if not user[5] %}
+                                <button onclick="makeAdmin({{ user[0] }})" class="make-admin-btn">
+                                    <i class="fas fa-user-shield"></i> Make Admin
+                                </button>
+                                {% endif %}
+                                <button onclick="deleteUser({{ user[0] }})" class="delete-btn">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- User Stats Tab -->
+        <div id="stats-tab" class="tab-content">
+            <div class="predictions-table-wrapper">
+                <table class="predictions-table">
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Email</th>
+                            <th>Total Predictions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in user_stats %}
+                        <tr>
+                            <td>{{ stat[0] }}</td>
+                            <td>{{ stat[1] }}</td>
+                            <td>{{ stat[2] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            document.getElementById('predictions-tab').classList.remove('active');
+            document.getElementById('users-tab').classList.remove('active');
+            document.getElementById('stats-tab').classList.remove('active');
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function deletePrediction(predictionId) {
+            if (confirm('Are you sure you want to delete this prediction?')) {
+                fetch(`/admin/delete_prediction/${predictionId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById(`pred-${predictionId}`).remove();
+                        alert('Prediction deleted successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error deleting prediction');
+                    }
+                });
+            }
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user and all their predictions?')) {
+                fetch(`/admin/delete_user/${userId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById(`user-${userId}`).remove();
+                        alert('User deleted successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error deleting user');
+                    }
+                });
+            }
+        }
+        
+        function makeAdmin(userId) {
+            if (confirm('Make this user an admin?')) {
+                fetch(`/admin/make_admin/${userId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('User is now an admin!');
+                        location.reload();
+                    } else {
+                        alert('Error making admin');
+                    }
+                });
+            }
+        }
+        
+        function exportData() {
+            window.location.href = '/admin/export_data';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Predict Price - Real Estate Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #818fd2 0%, #ad7ddd 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(61, 62, 153, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #c1c7d1;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+        }
+
+        /* Main Container */
+        .predict-container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .image-3d-container {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .house-image-3d {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .house-image-3d:hover {
+            transform: translateY(-10px);
+        }
+
+        .img-3d {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .image-caption {
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Form Container */
+        .form-container {
+            flex: 1.5;
+            background:black;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            font-size: 1.8rem;
+        }
+
+        /* Prediction Result */
+        .prediction-result {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 2px solid #667eea;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .prediction-result h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ebeef3;
+            margin: 0.5rem 0;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border-left: 4px solid #c53030;
+            font-weight: 500;
+        }
+
+        /* Form Styles */
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .field-note {
+            display: block;
+            font-size: 0.75rem;
+            color: #eceef1;
+            margin-top: 0.25rem;
+        }
+
+        .auto-select-badge {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .info-tip {
+            background: #edf2f7;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        .info-tip strong {
+            color: #667eea;
+        }
+
+        .area-error-border {
+            border-color: #f56565 !important;
+            background-color: #fff5f5 !important;
+        }
+
+        .area-success-border {
+            border-color: #48bb78 !important;
+        }
+
+        .badge-auto {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        .warning-badge {
+            background: #ed8936;
+        }
+
+        @media (max-width: 768px) {
+            .predict-container {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🏠 RealEstatePredictor</div>
+        <div class="nav-menu">
+            <a href="#" class="nav-link" id="dashboardLink">Dashboard</a>
+            <a href="#" class="nav-link" id="logoutLink">Logout</a>
+        </div>
+    </nav>
+
+    <div class="predict-container">
+        <div class="image-3d-container">
+            <div class="house-image-3d">
+                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=500&h=350&fit=crop" 
+                     alt="3D House" 
+                     class="img-3d"
+                     onerror="this.src='https://via.placeholder.com/500x350/667eea/white?text=Dream+Home'">
+                <div class="image-caption"></div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <h2>🏡 Smart Property Price Predictor (₹)</h2>
+            
+            <!-- Prediction Result Section (Dynamic) -->
+            <div id="predictionResultArea" style="display: none;"></div>
+            
+            <!-- Error Section -->
+            <div id="errorArea" style="display: none;"></div>
+            
+            <form method="POST" id="predictionForm">
+                <div class="form-row">
+                    <div class="input-group">
+                        <input type="number" name="area" id="area" placeholder="Area (sq ft)" required value="" step="1">
+                        <div id="areaSuggestion" style="font-size: 0.75rem; margin-top: 5px; font-weight: 500;"></div>
+                        <small class="field-note" id="areaRangeHint"></small>
+                    </div>
+                    <div class="input-group">
+                        <select name="bedrooms" id="bedrooms" required>
+                            <option value="">Select Bedrooms</option>
+                            <option value="1">1 BHK</option>
+                            <option value="2">2 BHK</option>
+                            <option value="3">3 BHK</option>
+                            <option value="4">4 BHK</option>
+                        </select>
+                        <small class="field-note"></small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <select name="location" id="location" required>
+                            <option value="">Select City</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Bangalore">Bangalore</option>
+                         
+                            <option value="Pune">Pune</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                        <small class="field-note">Select city location</small>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" name="age" id="age" placeholder="Property Age (years)" required value="" min="0" max="99">
+                        <small class="field-note">0-99 years only</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <select name="floor" id="floor" required>
+                            <option value="">Floor Level</option>
+                            <option value="Low">Low Floor</option>
+                            <option value="Mid">Mid Floor</option>
+                            <option value="High">High Floor</option>
+                        </select>
+                        <small class="field-note">Select floor level</small>
+                    </div>
+                    <div class="input-group">
+                        <select name="facing" id="facing" required>
+                            <option value="">Facing Direction</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                        </select>
+                        <small class="field-note">Select facing direction</small>
+                    </div>
+                </div>
+                <button type="submit" class="btn predict-btn">🔮 Predict Price 🔮</button>
+            </form>
+            
+            
+        </div>
+    </div>
+
+    <script>
+        // ---------- STRICT AREA VALIDATION & AUTO BHK LOGIC ----------
+        const areaInput = document.getElementById('area');
+        const bedroomsSelect = document.getElementById('bedrooms');
+        const areaSuggestionDiv = document.getElementById('areaSuggestion');
+        const errorAreaDiv = document.getElementById('errorArea');
+        const predictionResultDiv = document.getElementById('predictionResultArea');
+        const form = document.getElementById('predictionForm');
+        
+        // Define allowed ranges for each BHK type (inclusive)
+        const BHK_RANGES = {
+            1: { min: 400, max: 700, avg: 550, label: "1 BHK" },
+            2: { min: 800, max: 1200, avg: 1000, label: "2 BHK" },
+            3: { min: 1200, max: 1800, avg: 1500, label: "3 BHK" },
+            4: { min: 2000, max: 3000, avg: 2400, label: "4 BHK" }
+        };
+        
+        // Check if area falls exactly into one of the allowed ranges
+        function getValidBHKFromArea(areaNum) {
+            if (isNaN(areaNum) || areaNum === null || areaNum === '') return null;
+            
+            for (const [bhk, range] of Object.entries(BHK_RANGES)) {
+                if (areaNum >= range.min && areaNum <= range.max) {
+                    return parseInt(bhk);
+                }
+            }
+            return null; // Not within any allowed range
+        }
+        
+        // Get suggestion text for valid area
+        function getValidSuggestionText(bhk, areaNum) {
+            const range = BHK_RANGES[bhk];
+            if (!range) return '';
+            let avgMarker = '';
+            if (areaNum === range.avg) {
+                avgMarker = ` 🎯 (Perfect average: ${range.avg} sq ft)`;
+            }
+            return `✅ Valid ${range.label} area (${range.min}-${range.max} sq ft)${avgMarker}`;
+        }
+        
+        // Get error message for invalid area
+        function getInvalidAreaMessage(areaNum) {
+            if (areaNum === null || areaNum === '' || isNaN(areaNum)) {
+                return "⚠️ Please enter area in sq ft";
+            }
+            return `❌ Area ${areaNum} sq ft is out of range.`;
+        }
+        
+        
+        function validateAndAutoSelect() {
+            let rawValue = areaInput.value;
+            if (rawValue === null || rawValue === '') {
+                // Empty field: clear bedroom selection, show neutral message, remove error style
+                bedroomsSelect.value = '';
+                areaSuggestionDiv.innerHTML = '📏 Enter area to auto-select BHK';
+                areaInput.classList.remove('area-error-border', 'area-success-border');
+                // Also clear any global error related to area
+                clearAreaSpecificError();
+                return false;
+            }
+            
+            const areaNum = parseFloat(rawValue);
+            if (isNaN(areaNum)) {
+                bedroomsSelect.value = '';
+                areaSuggestionDiv.innerHTML = '❌ Invalid number';
+                areaInput.classList.add('area-error-border');
+                areaInput.classList.remove('area-success-border');
+                showInlineAreaError(`Please enter a valid numeric area.`);
+                return false;
+            }
+            
+            // Check if area is within any allowed range
+            const validBHK = getValidBHKFromArea(areaNum);
+            
+            if (validBHK !== null) {
+                // Valid area: auto-select bedrooms, show success message, clear errors
+                const currentSelected = bedroomsSelect.value;
+                const newValue = validBHK.toString();
+                
+                if (currentSelected !== newValue) {
+                    bedroomsSelect.value = newValue;
+                    // Flash effect to indicate auto-selection
+                    bedroomsSelect.style.transition = 'background 0.2s';
+                    bedroomsSelect.style.background = '#c6f6d5';
+                    setTimeout(() => {
+                        bedroomsSelect.style.background = '';
+                    }, 300);
+                } else if (currentSelected === newValue && currentSelected !== '') {
+                    // already correct
+                }
+                
+                const suggestionText = getValidSuggestionText(validBHK, areaNum);
+                areaSuggestionDiv.innerHTML = suggestionText + ` <span class="auto-select-badge">✓ Auto-selected ${validBHK} BHK</span>`;
+                areaInput.classList.remove('area-error-border');
+                areaInput.classList.add('area-success-border');
+                
+                // Clear any area-specific error messages from global error area
+                clearAreaSpecificError();
+                return true;
+            } 
+            else {
+                // INVALID area: clear bedroom selection, show error, block prediction later
+                bedroomsSelect.value = '';  // Force clear invalid BHK selection
+                const errorMsg = getInvalidAreaMessage(areaNum);
+                areaSuggestionDiv.innerHTML = errorMsg;
+                areaInput.classList.add('area-error-border');
+                areaInput.classList.remove('area-success-border');
+                
+                // Show persistent error in errorArea (global but area-focused)
+                showInlineAreaError(errorMsg);
+                return false;
+            }
+        }
+        
+        // Helper: clear area-specific error from errorArea without removing other errors (but we manage full validation separately)
+        function clearAreaSpecificError() {
+            // We'll manage errors via full validation on submit, but also clean up if area becomes valid
+            const currentErrorHtml = errorAreaDiv.innerHTML;
+            if (currentErrorHtml.includes('Area') && currentErrorHtml.includes('allowed ranges')) {
+                // Only clear if it's area-specific message to avoid clashing
+                errorAreaDiv.style.display = 'none';
+                errorAreaDiv.innerHTML = '';
+            } else if (errorAreaDiv.style.display === 'block' && errorAreaDiv.innerHTML.includes('allowed ranges')) {
+                errorAreaDiv.style.display = 'none';
+                errorAreaDiv.innerHTML = '';
+            }
+        }
+        
+        function showInlineAreaError(message) {
+            // Display error in the error area but dedicated for area (can be overwritten later)
+            errorAreaDiv.style.display = 'block';
+            errorAreaDiv.innerHTML = `<div class="error">${message}</div>`;
+        
+        }
+        
+        // Real-time age validation helper
+        function validateAgeField() {
+            const ageField = document.getElementById('age');
+            const ageVal = ageField.value;
+            if (ageVal !== '' && (parseInt(ageVal) < 0 || parseInt(ageVal) > 99)) {
+                ageField.style.borderColor = '#f56565';
+                ageField.style.backgroundColor = '#fff5f5';
+                return false;
+            } else {
+                ageField.style.borderColor = '#e2e8f0';
+                ageField.style.backgroundColor = 'white';
+                return true;
+            }
+        }
+        
+        // Full form validation before submission (including strict area, bedrooms, etc.)
+        function validateFormCompletely() {
+            let areaRaw = areaInput.value;
+            let areaNum = parseFloat(areaRaw);
+            let bedrooms = bedroomsSelect.value;
+            let age = document.getElementById('age').value;
+            let location = document.getElementById('location').value;
+            let floor = document.getElementById('floor').value;
+            let facing = document.getElementById('facing').value;
+            
+            // 1. Area presence & strict range check
+            if (!areaRaw || areaRaw === '') {
+                return { valid: false, message: '❌ Please enter property area (sq ft).' };
+            }
+            if (isNaN(areaNum)) {
+                return { valid: false, message: '❌ Area must be a valid number.' };
+            }
+            const validBHKFromArea = getValidBHKFromArea(areaNum);
+            if (!validBHKFromArea) {
+                return { valid: false, message: `❌ Area ${areaNum} sq ft is not allowed. Only accepted: 400-700 (1 BHK), 800-1200 (2 BHK), 1200-1800 (3 BHK), 2000-3000 (4 BHK).` };
+            }
+            
+            // 2. Bedrooms must be selected and match the area range (optional consistency but good)
+            if (!bedrooms || bedrooms === '') {
+                return { valid: false, message: '❌ Please select number of bedrooms (auto-selected based on area).' };
+            }
+            const bedroomInt = parseInt(bedrooms);
+            if (bedroomInt !== validBHKFromArea) {
+                
+                console.log("Bedroom manual override detected");
+            }
+            
+            // 3. Age validation
+            if (!age && age !== 0) {
+                return { valid: false, message: '❌ Property age is required.' };
+            }
+            const ageInt = parseInt(age);
+            if (isNaN(ageInt) || ageInt < 0 || ageInt > 99) {
+                return { valid: false, message: '❌ Property age must be between 0 and 99 years.' };
+            }
+            
+            // 4. Location validation
+            if (!location) {
+                return { valid: false, message: '❌ Please select a city.' };
+            }
+            
+            // 5. Floor validation
+            if (!floor) {
+                return { valid: false, message: '❌ Please select floor level.' };
+            }
+            
+            // 6. Facing validation
+            if (!facing) {
+                return { valid: false, message: '❌ Please select facing direction.' };
+            }
+            
+            return { valid: true, message: '', bhk: validBHKFromArea, area: areaNum };
+        }
+        
+        // Function to simulate prediction (since backend not integrated, we'll show mock result)
+        function simulatePrediction(formData) {
+            const area = formData.area;
+            const bedrooms = parseInt(formData.bedrooms);
+            const location = formData.location;
+            const age = parseInt(formData.age);
+            const floor = formData.floor;
+            const facing = formData.facing;
+            
+            // Base price calculation (mock realistic ML-inspired logic)
+            let basePricePerSqFt = 0;
+            const locationMultiplier = {
+                'Mumbai': 1.8, 'Delhi': 1.5, 'Bangalore': 1.6, 'Chennai': 1.2, 'Kolkata': 1.0, 'Pune': 1.3, 'Hyderabad': 1.4
+            };
+            const floorMultiplier = { 'Low': 0.95, 'Mid': 1.0, 'High': 1.08 };
+            const facingMultiplier = { 'North': 1.05, 'South': 1.02, 'East': 1.1, 'West': 0.98 };
+            
+            // Age depreciation: newer better, max age 99 reduces price
+            const ageFactor = Math.max(0.6, 1 - (age / 200));
+            
+            let regionFactor = locationMultiplier[location] || 1.2;
+            let floorFactor = floorMultiplier[floor] || 1.0;
+            let facingFactor = facingMultiplier[facing] || 1.0;
+            
+            // Base rate per sq ft (adjusted by BHK tier)
+            let tierPremium = 1.0;
+            if (bedrooms === 1) tierPremium = 1.0;
+            else if (bedrooms === 2) tierPremium = 1.1;
+            else if (bedrooms === 3) tierPremium = 1.25;
+            else if (bedrooms === 4) tierPremium = 1.45;
+            
+            let rawPrice = area * 4500 * regionFactor * floorFactor * facingFactor * ageFactor * tierPremium;
+            let finalPrice = Math.round(rawPrice / 1000) * 1000; // round to nearest thousand
+            finalPrice = Math.max(1500000, finalPrice);
+            
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(finalPrice);
+        }
+        
+        // Submit handler with strict validation
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // First, run full validation
+            const validation = validateFormCompletely();
+            if (!validation.valid) {
+                // Show error in errorArea
+                errorAreaDiv.style.display = 'block';
+                errorAreaDiv.innerHTML = `<div class="error">${validation.message}</div>`;
+                predictionResultDiv.style.display = 'none';
+                predictionResultDiv.innerHTML = '';
+                // Scroll to error
+                errorAreaDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            
+            // Clear previous errors
+            errorAreaDiv.style.display = 'none';
+            errorAreaDiv.innerHTML = '';
+            
+            // Prepare form data for prediction
+            const formData = {
+                area: parseFloat(areaInput.value),
+                bedrooms: parseInt(bedroomsSelect.value),
+                location: document.getElementById('location').value,
+                age: parseInt(document.getElementById('age').value),
+                floor: document.getElementById('floor').value,
+                facing: document.getElementById('facing').value
+            };
+            
+            // Show loading state on button
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '🔮 Calculating... 🔮';
+            submitBtn.disabled = true;
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                const predictedPrice = simulatePrediction(formData);
+                // Display prediction result
+                predictionResultDiv.style.display = 'block';
+                predictionResultDiv.innerHTML = `
+                    <div class="prediction-result">
+                        <h3>🏆 Estimated Property Value 🏆</h3>
+                        <div class="price">${predictedPrice}</div>
+                        <p>Based on ${formData.area} sq ft • ${formData.bedrooms} BHK • ${formData.location} • Age ${formData.age} yrs</p>
+                        <small style="color:#4a5568;">✨ Smart ML estimation (demo)</small>
+                    </div>
+                `;
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                predictionResultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 800);
+        });
+        
+       
+        areaInput.addEventListener('input', function() {
+            validateAndAutoSelect();
+          
+            const areaNum = parseFloat(areaInput.value);
+            if (!isNaN(areaNum) && getValidBHKFromArea(areaNum) !== null) {
+                if (errorAreaDiv.innerHTML.includes('allowed ranges') || errorAreaDiv.innerHTML.includes('not allowed')) {
+                    errorAreaDiv.style.display = 'none';
+                    errorAreaDiv.innerHTML = '';
+                }
+            }
+        });
+        
+        
+        const ageField = document.getElementById('age');
+        ageField.addEventListener('input', function() {
+            validateAgeField();
+        });
+        
+        // Additional manual bedroom change listener to keep suggestions consistent
+        bedroomsSelect.addEventListener('change', function() {
+            const areaVal = areaInput.value;
+            if (areaVal && !isNaN(parseFloat(areaVal))) {
+                const areaNum = parseFloat(areaVal);
+                const validBHK = getValidBHKFromArea(areaNum);
+                if (validBHK !== null) {
+                    const selectedBHK = parseInt(bedroomsSelect.value);
+                    if (selectedBHK !== validBHK) {
+                        areaSuggestionDiv.innerHTML = `✅ Area suggests ${validBHK} BHK, but manually set to ${selectedBHK} BHK. <span style="color:#ed8936;">Override active</span>`;
+                    } else {
+                        const suggestionText = getValidSuggestionText(validBHK, areaNum);
+                        areaSuggestionDiv.innerHTML = suggestionText + ` <span class="auto-select-badge">✓</span>`;
+                    }
+                }
+            }
+        });
+        
+        // Dashboard & logout placeholder
+        document.getElementById('dashboardLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Dashboard page would redirect (integrate with Flask url_for dashboard)');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Logout action (integrate with Flask logout endpoint)');
+        });
+        
+        // Initial call to set default state
+        validateAndAutoSelect();
+        
+        // Also set default age validation style
+        validateAgeField();
+        
+    
+    </script>
+</body>
+</html>

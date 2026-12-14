@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Saved Predictions</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="main">
+
+<div class="table-card">
+
+<h1>📊 Saved Predictions</h1>
+
+<table>
+
+<tr>
+<th>Area</th>
+<th>Location</th>
+<th>Bedrooms</th>
+<th>Age</th>
+<th>Predicted Price</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+<td>{{r[0]}}</td>
+<td>{{r[1]}}</td>
+<td>{{r[2]}}</td>
+<td>{{r[3]}}</td>
+<td>₹ {{r[4]}}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<a class="data-btn" href="/">⬅ Back to Predictor</a>
+
+</div>
+
+</div>
+
+</body>
+</html>
